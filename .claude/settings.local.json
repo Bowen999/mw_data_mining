@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl:*)",
+      "Bash(python3:*)",
+      "Bash(# Find a study that has raw data in the factors curl -s \"\"https://www.metabolomicsworkbench.org/rest/study/study_id/ST000100/factors\"\" | python3 -m json.tool)",
+      "Bash(# Check the website HTML for a study to understand raw data format curl -s \"\"https://www.metabolomicsworkbench.org/data/DRCCStudySummary.php?Mode=SetupStudy&StudyID=ST000001\"\" | python3 -c \"\" import sys content = sys.stdin.read\\(\\) # Look for raw data mentions import re raw_data_sections = re.findall\\(r''\\(?i\\)\\(raw.{0,200}data|mzml|mzxml|d\\\\.zip|\\\\.raw|wiff\\)'', content\\) for s in raw_data_sections[:20]: print\\(s[:200]\\) print\\(''---''\\) \"\")",
+      "Bash(# Check detailed study page to understand raw data and other fields curl -s \"\"https://www.metabolomicsworkbench.org/data/DRCCStudySummary.php?Mode=SetupStudy&StudyID=ST000001\"\" | python3 -c \"\" import sys, re content = sys.stdin.read\\(\\) # Look for study summary, project summary for pattern in [''Study Summary'', ''Project Summary'', ''Subject Information'', ''Treatment'', ''raw data'', ''download'']: matches = re.findall\\(rf''\\(?i\\){pattern}.{{0,300}}'', content\\) if matches: print\\(f''=== {pattern} ===''\\) print\\(matches[0][:300]\\) print\\(\\) \"\")",
+      "Bash(# Check the REST API for all available context endpoints - look at docs curl -s \"\"https://www.metabolomicsworkbench.org/tools/MWRestAPIv1.0.pdf\"\" -o /tmp/api_docs.pdf # Try fetching from the API docs page curl -s \"\"https://www.metabolomicsworkbench.org/tools/mwrestapi.php\"\" | python3 -c \"\" import sys, re content = sys.stdin.read\\(\\) # Find all context options mentioned contexts = re.findall\\(r''context[=\\\\s]+[\\\\\"\"\\\\'']?\\(\\\\w+\\)'', content, re.I\\) print\\(''Contexts:'', set\\(contexts\\)\\) endpoints = re.findall\\(r''/rest/[a-z/]+'', content\\) print\\(''Endpoints:'', set\\(endpoints\\)\\) \"\")",
+      "Bash(# Check what info is available via REST API for study curl -s \"\"https://www.metabolomicsworkbench.org/rest/study/study_id/ST000001/mwtab%20summary%20analysis%20factors\"\" | python3 -m json.tool)",
+      "Bash(# Now look for raw data format - check factors for studies with raw data # Try to get the raw data download page for a newer study curl -s \"\"https://www.metabolomicsworkbench.org/data/DRCCStudySummary.php?Mode=SetupStudy&StudyID=ST002500\"\" | python3 -c \"\" import sys, re content = sys.stdin.read\\(\\) # Look for mzML, mzXML, raw, wiff, d.zip, etc raw_patterns = re.findall\\(r''\\(?i\\)\\(mz[A-Za-z]+|\\\\.raw|wiff|\\\\.d\\\\.zip|\\\\.d\\\\b|cdf|netcdf|imzML|feather|abf|baf|msp|ms1|ms2|mgf\\)'', content\\) print\\(''Raw data formats found:'', set\\(raw_patterns\\)\\) # Look for download section download_match = re.search\\(r''\\(?i\\)\\(raw.{0,500}download|download.{0,500}raw\\)'', content, re.DOTALL\\) if download_match: print\\(''Download section:'', download_match.group\\(\\)[:300]\\) \"\")",
+      "Bash(# Test if batch endpoints work echo \"\"=== Testing batch analysis endpoint ===\"\" curl -s \"\"https://www.metabolomicsworkbench.org/rest/study/study_id/ST/analysis\"\")",
+      "Bash(head -20 echo \"=== Testing batch factors endpoint \\(just check size\\) ===\" curl -s \"https://www.metabolomicsworkbench.org/rest/study/study_id/ST/factors\")",
+      "WebFetch(domain:www.metabolomicsworkbench.org)",
+      "Bash(ollama list:*)",
+      "Bash(ls:*)",
+      "Bash(git checkout:*)",
+      "Bash(git add:*)",
+      "Bash(for id in ST002100 ST002150 ST002200 ST002250 ST002300)",
+      "Bash(do)",
+      "Bash(echo:*)",
+      "Bash(done)",
+      "Bash(for id in ST001800 ST001900 ST001050 ST001100 ST001150)",
+      "Bash(for id in ST001200 ST001250 ST001300 ST001350 ST001400)",
+      "Bash(git commit:*)"
+    ]
+  }
+}
