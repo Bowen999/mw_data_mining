@@ -478,6 +478,14 @@ def run_llm_step(df: pd.DataFrame, output_path: str, model: str) -> pd.DataFrame
         if col not in df.columns:
             df[col] = ""
 
+    # Cast to object dtype — when a prior --steps detail run saved the checkpoint
+    # with no LLM values, those columns are all-NaN and pandas infers float64 on
+    # reload.  Assigning a string via .at[] then raises:
+    #   TypeError: Invalid value 'Untargeted' for dtype 'float64'
+    # Casting to object dtype allows mixed str/NaN storage (pandas 2.x compatible).
+    for col in LLM_COLS:
+        df[col] = df[col].astype(object)
+
     pbar = tqdm(pending_idx, total=len(pending_idx), desc="Classifying", unit="study")
     for idx in pbar:
         sid   = str(df.at[idx, "Study ID"])
